@@ -1,0 +1,12 @@
+def test_bill_payment_rules():
+    p = Patient("P1", "Ann", "1990-01-01", "555")
+    bill = OutpatientBill("B1", "P1", StandardPricing(), "100")
+    bill.finalize(p, date(2026, 12, 1))
+
+    assert bill.get_balance() == Decimal("100.00")   # check a fact
+
+    with pytest.raises(ValidationError):              # check that an error happens
+        bill.add_payment("-5")                        # negative payment → rejected (BR-07)
+
+    bill.add_payment("40")
+    assert bill.status is BillStatus.PARTIALLY_PAID
