@@ -111,6 +111,13 @@ python -m src.hpms.main
 
 On first run the app seeds fictional sample data (3 doctors, 2 nurses, 1 receptionist, 4 departments, 4 rooms, 3 patients) and saves everything to `data/hpms_data.json`. Set `HPMS_DATA=/path/to/file.json` to use a different file. Try Doctor ID `D001` or Nurse ID `N001`.
 
+### Run the web app
+```bash
+pip install -r requirements.txt
+python -m src.hpms.web
+```
+Then open http://127.0.0.1:5000 in your browser and choose a role. The web app and the command-line app share the same services and the same data file, so you can use either. Press `Ctrl+C` in the terminal to stop the server.
+
 ### Run tests
 ```bash
 pytest
