@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}My appointments{% endblock %}
+{% block content %}
+<h1>My appointments</h1>
+<p class="sub">{{ staff.name }} · {{ staff.specialty }}</p>
+<div class="panel">
+  <form class="row" method="get" style="margin-bottom:14px">
+    <label>Day<input type="date" name="date" value="{{ day.isoformat() }}"></label>
+    <button class="ghost" name="show" value="day">Show day</button>
+    <button class="ghost" name="show" value="all">Show all</button>
+  </form>
+  <h2>{{ 'All appointments' if show == 'all' else day.strftime('%A %d %B %Y') }}</h2>
+  <table>
+    <tr><th>ID</th><th>Time</th><th>Patient</th><th>Status</th><th></th></tr>
+    {% for a in appointments %}
+    {% set st = label(a.status) %}
+    <tr>
+      <td>{{ a.appointment_id }}</td>
+      <td>{{ when(a.slot) }}</td>
+      <td><a href="{{ url_for('record', pid=a.patient_id) }}">{{ patient_name(a.patient_id) }}</a> <span class="hint">{{ a.patient_id }}</span></td>
+      <td><span class="badge {{ st }}">{{ st }}</span></td>
+      <td>
+        <a class="btn ghost small" href="{{ url_for('record', pid=a.patient_id) }}">Medical record</a>
+        {% if a.blocks_slot() %}
+        <form class="inline" method="post" action="{{ url_for('complete_appointment', aid=a.appointment_id) }}">
+          <button class="small">Mark completed</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="5" class="empty">No appointments.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

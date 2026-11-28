@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Rooms{% endblock %}
+{% block content %}
+<h1>Rooms</h1>
+<p class="sub">Rooms that have had patients cannot be removed; set them to Maintenance instead.</p>
+<div class="panel">
+  <form class="row" method="post" action="{{ url_for('add_room') }}">
+    <label>Room number<input name="room_number" required></label>
+    <label>Type<input name="room_type" required placeholder="e.g. Private"></label>
+    <label>Daily rate ($)<input name="daily_rate" type="number" min="0.01" step="0.01" required></label>
+    <button>Add room</button>
+  </form>
+</div>
+<div class="panel">
+  <table>
+    <tr><th>Room</th><th>Status</th><th>Patient</th><th>Type and rate</th><th></th></tr>
+    {% for row in occupancy %}
+    {% set r = row.room %}{% set rs = label(r.status) %}
+    <tr>
+      <td><strong>{{ r.room_number }}</strong></td>
+      <td><span class="badge {{ rs }}">{{ rs }}</span></td>
+      <td>{{ row.patient.name if row.patient else '—' }}</td>
+      <td>
+        <form class="row" method="post" action="{{ url_for('update_room', room=r.room_number) }}">
+          <input name="room_type" value="{{ r.room_type }}" style="width:140px">
+          <input name="daily_rate" type="number" min="0.01" step="0.01" value="{{ r.daily_rate }}" style="width:110px">
+          <button class="small ghost">Save</button>
+        </form>
+      </td>
+      <td>
+        <form method="post" action="{{ url_for('remove_room', room=r.room_number) }}" onsubmit="return confirm('Remove room {{ r.room_number }}?')">
+          <button class="small danger">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

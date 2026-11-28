@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Inpatient bill{% endblock %}
+{% block content %}
+<p class="hint"><a href="{{ url_for('billing_page') }}">← Billing</a></p>
+<h1>Inpatient bill · {{ a.admission_id }}</h1>
+<p class="sub">{{ patient_name(a.patient_id) }} · room {{ a.room_number }}{% if room %} ({{ room.room_type }}, {{ money(room.daily_rate) }}/day){% endif %}
+  · {{ when(a.admitted_at) }} → {{ when(a.discharged_at) }} · <strong>{{ a.billable_days() }} billable day(s)</strong></p>
+<div class="panel">
+  <form class="stack" method="post">
+    <h2>Treatment charges <span class="hint">(leave rows empty if none)</span></h2>
+    {% for i in range(5) %}
+    <div class="row" style="display:flex;gap:8px">
+      <label style="flex:2">Description<input name="description" placeholder="{{ 'e.g. X-ray' if i == 0 }}"></label>
+      <label style="flex:1">Amount ($)<input name="amount" type="number" min="0" step="0.01"></label>
+    </div>
+    {% endfor %}
+    <label>Pricing rule
+      <select name="pricing"><option value="standard">Standard</option><option value="senior">Senior discount (65+, 10% off)</option></select>
+    </label>
+    <button>Create inpatient bill</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<h1>Patients</h1>
+<p class="sub">Search, open or register a patient.</p>
+<div class="grid two">
+  <div class="panel">
+    <form class="row" method="get">
+      <label style="flex:1">Search by name or patient ID
+        <input name="q" value="{{ q }}" placeholder="e.g. carter or P001" autofocus>
+      </label>
+      <button>Search</button>
+      {% if q %}<a class="btn ghost" href="{{ url_for('reception_home') }}">Clear</a>{% endif %}
+    </form>
+    <table style="margin-top:14px">
+      <tr><th>ID</th><th>Name</th><th>Date of birth</th><th>Status</th></tr>
+      {% for p in patients %}
+        {% set st = label(status_of(p.id)) %}
+        <tr>
+          <td><a href="{{ url_for('patient_detail', pid=p.id) }}">{{ p.id }}</a></td>
+          <td><a href="{{ url_for('patient_detail', pid=p.id) }}">{{ p.name }}</a></td>
+          <td>{{ p.date_of_birth }}</td>
+          <td><span class="badge {{ st }}">{{ st }}</span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">{{ 'No patient matches the search.' if q else 'No patients yet.' }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Register a patient</h2>
+    <form class="stack" method="post" action="{{ url_for('register_patient') }}">
+      <label>Patient ID <span class="hint">(optional; blank gives the next free ID)</span>
+        <input name="patient_id" placeholder="e.g. P010">
+      </label>
+      <label>Full name<input name="name" required></label>
+      <label>Date of birth<input name="date_of_birth" type="date" required max="{{ today }}"></label>
+      <label>Contact (phone or email)<input name="contact" required></label>
+      <button>Register patient</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

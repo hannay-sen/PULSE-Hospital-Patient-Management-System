@@ -1,0 +1,6 @@
+<label>Date<input name="{{ prefix|default('') }}date" type="date" required min="{{ today }}" value="{{ value_date|default(today) }}"></label>
+<label>Hour
+  <select name="{{ prefix|default('') }}hour" required>
+    {% for h in hours %}<option value="{{ h }}">{{ '%02d:00'|format(h) }}</option>{% endfor %}
+  </select>
+</label>

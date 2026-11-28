@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+{% set st = label(status) %}
+<p class="hint"><a href="{{ url_for('reception_home') }}">← Patients</a></p>
+<h1>{{ p.name }} <span class="badge {{ st }}">{{ st }}</span></h1>
+<p class="sub">{{ p.id }} · born {{ p.date_of_birth }} · {{ p.contact }}</p>
+
+{% include "_conflict.html" %}
+
+<div class="grid two">
+  <div class="panel">
+    <h2>Book an appointment</h2>
+    {% if p.is_active() %}
+    <form class="stack" method="post" action="{{ url_for('book_appointment') }}">
+      <input type="hidden" name="patient_id" value="{{ p.id }}">
+      <label>Doctor
+        <select name="doctor_id" required>
+          {% for d in doctors %}<option value="{{ d.id }}">{{ d.name }} · {{ d.specialty }}</option>{% endfor %}
+        </select>
+      </label>
+      <div class="row" style="display:flex;gap:8px">{% include "_slot_fields.html" %}</div>
+      <button>Book appointment</button>
+    </form>
+    {% else %}<p class="empty">Inactive patients cannot be booked.</p>{% endif %}
+  </div>
+  <div class="panel">
+    <h2>Update details</h2>
+    {% if p.is_active() %}
+    <form class="stack" method="post" action="{{ url_for('update_patient', pid=p.id) }}">
+      <label>Name<input name="name" value="{{ p.name }}"></label>
+      <label>Contact<input name="contact" value="{{ p.contact }}"></label>
+      <button class="ghost">Save changes</button>
+    </form>
+    {% if status.value == 'OUTPATIENT' %}
+    <form method="post" action="{{ url_for('deactivate_patient', pid=p.id) }}" style="margin-top:16px"
+          onsubmit="return confirm('Deactivate {{ p.name }}? This cannot be undone.')">
+      <button class="danger small">Deactivate record</button>
+      <span class="hint">Final: no new bookings or admissions. Records and bills are kept.</span>
+    </form>
+    {% endif %}
+    {% else %}<p class="empty">This record is inactive and can no longer be changed.</p>{% endif %}
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Appointments</h2>
+  {% with show_patient=false %}{% include "_appointments_table.html" %}{% endwith %}
+</div>
+
+<div class="panel">
+  <h2>Bills</h2>
+  <table>
+    <tr><th>Bill</th><th>Type</th><th class="num">Total</th><th class="num">Balance</th><th>Status</th></tr>
+    {% for b in bills %}
+    {% set bs = label(b.status) %}
+    <tr>
+      <td><a href="{{ url_for('bill_detail', bid=b.bill_id) }}">{{ b.bill_id }}</a></td>
+      <td>{{ 'Inpatient' if is_inpatient_bill(b) else 'Outpatient' }}</td>
+      <td class="num">{{ money(b.final_amount) }}</td>
+      <td class="num">{{ money(b.get_balance()) }}</td>
+      <td><span class="badge {{ bs }}">{{ bs }}</span></td>
+    </tr>
+    {% else %}<tr><td colspan="5" class="empty">No bills.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

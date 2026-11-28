@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Record · {{ p.name }}{% endblock %}
+{% block content %}
+{% set st = label(status) %}
+<h1>{{ p.name }} <span class="badge {{ st }}">{{ st }}</span></h1>
+<p class="sub">{{ p.id }} · born {{ p.date_of_birth }} · medical record {{ p.get_medical_record().record_id }}</p>
+
+{% if role == 'doctor' %}
+<div class="grid two">
+  <div class="panel">
+    <h2>Record a diagnosis</h2>
+    <form class="stack" method="post" action="{{ url_for('add_diagnosis', pid=p.id) }}">
+      <label>Diagnosis<input name="description" required placeholder="e.g. Seasonal influenza"></label>
+      {% include "_visit_select.html" %}
+      <button>Add diagnosis</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Write a prescription</h2>
+    <form class="stack" method="post" action="{{ url_for('add_prescription', pid=p.id) }}">
+      <label>Medication<input name="medication" required placeholder="e.g. Paracetamol"></label>
+      <div style="display:flex;gap:8px">
+        <label style="flex:1">Dosage<input name="dosage" required placeholder="500 mg"></label>
+        <label style="flex:2">Instructions<input name="instructions" required placeholder="Twice daily after meals"></label>
+      </div>
+      {% include "_visit_select.html" %}
+      <button>Add prescription</button>
+    </form>
+  </div>
+</div>
+{% else %}
+<p class="hint">Nurses can view medical history. Only doctors can add to it (BR-08).</p>
+{% endif %}
+
+<div class="panel">
+  <h2>Medical history</h2>
+  <table>
+    <tr><th>Recorded</th><th>Type</th><th>Details</th><th>Doctor</th><th>Visit</th></tr>
+    {% for e in history|reverse %}
+    <tr>
+      <td>{{ when(e.recorded_at) }}</td>
+      {% if e.diagnosis_id is defined %}
+        <td><span class="badge">Diagnosis</span></td><td>{{ e.description }}</td>
+      {% else %}
+        <td><span class="badge Completed">Prescription</span></td><td><strong>{{ e.medication }}</strong> {{ e.dosage }} — {{ e.instructions }}</td>
+      {% endif %}
+      <td>{{ staff_name(e.doctor_id) }}</td>
+      <td>{{ e.appointment_id or '—' }}</td>
+    </tr>
+    {% else %}<tr><td colspan="5" class="empty">No medical history recorded yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Appointments{% endblock %}
+{% block content %}
+<h1>Appointments</h1>
+<p class="sub">One-hour slots from {{ '%02d:00'|format(hours|first) }} to {{ '%02d:00'|format((hours|last) + 1) }}. A doctor can have only one appointment per slot.</p>
+
+{% include "_conflict.html" %}
+
+<div class="panel">
+  <h2>Book an appointment</h2>
+  <form class="row" method="post" action="{{ url_for('book_appointment') }}">
+    <label>Patient
+      <select name="patient_id" required>
+        {% for p in patients %}<option value="{{ p.id }}">{{ p.id }} · {{ p.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Doctor
+      <select name="doctor_id" required>
+        {% for d in doctors %}<option value="{{ d.id }}">{{ d.name }} · {{ d.specialty }}</option>{% endfor %}
+      </select>
+    </label>
+    {% include "_slot_fields.html" %}
+    <button>Book</button>
+  </form>
+</div>
+
+<div class="panel">
+  <form class="row" method="get" style="margin-bottom:12px">
+    <label>Show day<input type="date" name="date" value="{{ day.isoformat() }}"></label>
+    <button class="ghost">Show</button>
+  </form>
+  <h2>{{ day.strftime('%A %d %B %Y') }}</h2>
+  {% with show_patient=true %}{% include "_appointments_table.html" %}{% endwith %}
+</div>
+{% endblock %}

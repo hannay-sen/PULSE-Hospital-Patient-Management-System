@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<h1>Staff</h1>
+<p class="sub">New staff are created by role through StaffFactory. Staff with Scheduled appointments cannot be removed.</p>
+<div class="panel">
+  <h2>Add a staff member</h2>
+  <form class="row" method="post" action="{{ url_for('create_staff') }}">
+    <label>Role
+      <select name="role" id="role" required onchange="toggleExtra()">
+        <option value="DOCTOR">Doctor</option><option value="NURSE">Nurse</option><option value="RECEPTIONIST">Receptionist</option>
+      </select>
+    </label>
+    <label>Full name<input name="name" required></label>
+    <label>Date of birth<input name="date_of_birth" type="date" required max="{{ today }}"></label>
+    <label>Contact<input name="contact" required></label>
+    <label>Department
+      <select name="department_id" required>
+        {% for d in departments %}<option value="{{ d.department_id }}">{{ d.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Shift<select name="shift"><option>Day</option><option>Evening</option><option>Night</option></select></label>
+    <label id="specialty">Specialty<input name="specialty"></label>
+    <label id="ward" style="display:none">Ward<input name="ward"></label>
+    <button>Add</button>
+  </form>
+</div>
+<div class="panel">
+  <table>
+    <tr><th>ID</th><th>Name</th><th>Role</th><th>Department</th><th>Shift</th><th>Specialty / ward</th><th></th></tr>
+    {% for m in staff %}
+    <tr>
+      <td>{{ m.id }}</td><td>{{ m.name }}</td><td>{{ label(m.get_role()) }}</td>
+      <td>{{ m.department_id }}</td><td>{{ m.shift }}</td>
+      <td>{{ m.specialty if m.specialty is defined else (m.ward if m.ward is defined else '—') }}</td>
+      <td>
+        <details>
+          <summary class="hint" style="cursor:pointer">Edit</summary>
+          <form class="stack" method="post" action="{{ url_for('update_staff', sid=m.id) }}" style="margin-top:8px;min-width:240px">
+            <input name="name" value="{{ m.name }}">
+            <input name="contact" value="{{ m.contact }}">
+            <input name="shift" value="{{ m.shift }}">
+            <select name="department_id">
+              {% for d in departments %}<option value="{{ d.department_id }}" {{ 'selected' if d.department_id == m.department_id }}>{{ d.name }}</option>{% endfor %}
+            </select>
+            {% if m.specialty is defined %}<input name="specialty" value="{{ m.specialty }}">{% endif %}
+            {% if m.ward is defined %}<input name="ward" value="{{ m.ward }}">{% endif %}
+            <button class="small">Save</button>
+          </form>
+          <form method="post" action="{{ url_for('remove_staff', sid=m.id) }}" onsubmit="return confirm('Remove {{ m.name }}?')">
+            <button class="small danger" style="margin-top:6px">Remove</button>
+          </form>
+        </details>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+<script>
+function toggleExtra() {
+  const r = document.getElementById('role').value;
+  document.getElementById('specialty').style.display = r === 'DOCTOR' ? '' : 'none';
+  document.getElementById('ward').style.display = r === 'NURSE' ? '' : 'none';
+}
+</script>
+{% endblock %}

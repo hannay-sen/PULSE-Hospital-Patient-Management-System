@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PULSE · Hospital Patient Management</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="home">
+  <div class="brand">PUL<span>SE</span></div>
+  <p class="sub">Hospital Patient Management System. Choose your role to start.</p>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+  <div class="roles">
+    <form class="role-card" method="post" action="{{ url_for('choose_role') }}">
+      <h2>Receptionist</h2>
+      <p>Register patients, book appointments, create bills and record payments.</p>
+      <input type="hidden" name="role" value="receptionist">
+      <button>Continue as Receptionist</button>
+    </form>
+    <form class="role-card" method="post" action="{{ url_for('choose_role') }}">
+      <h2>Doctor</h2>
+      <p>See your appointments, record diagnoses and write prescriptions.</p>
+      <input type="hidden" name="role" value="doctor">
+      <select name="staff_id" required>
+        {% for d in doctors %}<option value="{{ d.id }}">{{ d.id }} · {{ d.name }}</option>{% endfor %}
+      </select>
+      <button>Continue as Doctor</button>
+    </form>
+    <form class="role-card" method="post" action="{{ url_for('choose_role') }}">
+      <h2>Nurse</h2>
+      <p>Admit and discharge inpatients, manage rooms and view medical history.</p>
+      <input type="hidden" name="role" value="nurse">
+      <select name="staff_id" required>
+        {% for n in nurses %}<option value="{{ n.id }}">{{ n.id }} · {{ n.name }}</option>{% endfor %}
+      </select>
+      <button>Continue as Nurse</button>
+    </form>
+    <form class="role-card" method="post" action="{{ url_for('choose_role') }}">
+      <h2>Administrator</h2>
+      <p>Manage staff, departments and rooms, and view reports.</p>
+      <input type="hidden" name="role" value="admin">
+      <button>Continue as Administrator</button>
+    </form>
+  </div>
+  <p class="hint" style="margin-top:22px">Choosing a staff ID is identity selection, not a login (design decision D3).</p>
+</div>
+</body>
+</html>

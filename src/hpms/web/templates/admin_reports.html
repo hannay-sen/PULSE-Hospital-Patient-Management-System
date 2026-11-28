@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<p class="sub">Billing, occupancy and scheduling reports (FR-21, FR-22, FR-23).</p>
+
+<div class="grid three">
+  <div class="panel"><div class="stat">{{ money(outstanding) }}</div><div class="hint">outstanding across {{ unpaid|length }} unpaid bill(s)</div></div>
+  {% set occ = occupancy|selectattr('admission')|list|length %}
+  <div class="panel"><div class="stat">{{ occ }} / {{ occupancy|length }}</div><div class="hint">rooms occupied</div></div>
+  <div class="panel"><div class="stat">{{ daily|length }}</div><div class="hint">appointments on {{ day.strftime('%d %b %Y') }}</div></div>
+</div>
+
+<div class="grid two">
+  <div class="panel">
+    <h2>Unpaid bills</h2>
+    <table>
+      <tr><th>Bill</th><th>Patient</th><th class="num">Total</th><th class="num">Balance</th></tr>
+      {% for b in unpaid %}
+      <tr><td><a href="{{ url_for('bill_detail', bid=b.bill_id) }}">{{ b.bill_id }}</a></td><td>{{ patient_name(b.patient_id) }}</td>
+          <td class="num">{{ money(b.final_amount) }}</td><td class="num">{{ money(b.get_balance()) }}</td></tr>
+      {% else %}<tr><td colspan="4" class="empty">No unpaid bills.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Room occupancy</h2>
+    <table>
+      <tr><th>Room</th><th>Status</th><th>Patient</th><th>Since</th></tr>
+      {% for row in occupancy %}{% set rs = label(row.room.status) %}
+      <tr><td>{{ row.room.room_number }}</td><td><span class="badge {{ rs }}">{{ rs }}</span></td>
+          <td>{{ row.patient.name if row.patient else '—' }}</td>
+          <td>{{ when(row.admission.admitted_at) if row.admission else '—' }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+<div class="grid two">
+  <div class="panel">
+    <form class="row" method="get" style="margin-bottom:12px">
+      <input type="hidden" name="doctor_id" value="{{ doctor_id }}">
+      <label>Daily appointments for<input type="date" name="date" value="{{ day.isoformat() }}"></label>
+      <button class="ghost">Show</button>
+    </form>
+    <table>
+      <tr><th>Time</th><th>Doctor</th><th>Patient</th><th>Status</th></tr>
+      {% for a in daily %}{% set st = label(a.status) %}
+      <tr><td>{{ a.slot.strftime('%H:%M') }}</td><td>{{ staff_name(a.doctor_id) }}</td><td>{{ patient_name(a.patient_id) }}</td>
+          <td><span class="badge {{ st }}">{{ st }}</span></td></tr>
+      {% else %}<tr><td colspan="4" class="empty">No appointments that day.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="panel">
+    <form class="row" method="get" style="margin-bottom:12px">
+      <input type="hidden" name="date" value="{{ day.isoformat() }}">
+      <label>Patients by doctor
+        <select name="doctor_id">
+          {% for d in doctors %}<option value="{{ d.id }}" {{ 'selected' if d.id == doctor_id }}>{{ d.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <button class="ghost">Show</button>
+    </form>
+    {% if by_doctor is not none %}
+    <table>
+      <tr><th>ID</th><th>Name</th><th>Date of birth</th></tr>
+      {% for p in by_doctor %}<tr><td>{{ p.id }}</td><td>{{ p.name }}</td><td>{{ p.date_of_birth }}</td></tr>
+      {% else %}<tr><td colspan="3" class="empty">No patients with this doctor yet.</td></tr>{% endfor %}
+    </table>
+    {% else %}<p class="empty">Choose a doctor.</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

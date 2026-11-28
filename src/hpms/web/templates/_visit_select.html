@@ -1,0 +1,6 @@
+<label>Related visit <span class="hint">(optional)</span>
+  <select name="appointment_id">
+    <option value="">— none —</option>
+    {% for a in visits %}<option value="{{ a.appointment_id }}">{{ a.appointment_id }} · {{ when(a.slot) }}</option>{% endfor %}
+  </select>
+</label>

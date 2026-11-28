@@ -1,0 +1,30 @@
+<table>
+  <tr><th>ID</th><th>Time</th>{% if show_patient %}<th>Patient</th>{% endif %}<th>Doctor</th><th>Status</th><th></th></tr>
+  {% for a in appointments %}
+  {% set st = label(a.status) %}
+  <tr>
+    <td>{{ a.appointment_id }}</td>
+    <td>{{ when(a.slot) }}</td>
+    {% if show_patient %}<td><a href="{{ url_for('patient_detail', pid=a.patient_id) }}">{{ patient_name(a.patient_id) }}</a></td>{% endif %}
+    <td>{{ staff_name(a.doctor_id) }}</td>
+    <td><span class="badge {{ st }}">{{ st }}</span></td>
+    <td>
+      {% if a.blocks_slot() %}
+      <details>
+        <summary class="hint" style="cursor:pointer">Change</summary>
+        <form class="row" method="post" action="{{ url_for('reschedule_appointment', aid=a.appointment_id) }}" style="margin-top:8px">
+          {% with prefix='', value_date=a.slot.date().isoformat() %}{% include "_slot_fields.html" %}{% endwith %}
+          <button class="small">Reschedule</button>
+        </form>
+        <form class="inline" method="post" action="{{ url_for('cancel_appointment', aid=a.appointment_id) }}"
+              onsubmit="return confirm('Cancel {{ a.appointment_id }}?')">
+          <button class="small danger" style="margin-top:6px">Cancel appointment</button>
+        </form>
+      </details>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="empty">No appointments.</td></tr>
+  {% endfor %}
+</table>

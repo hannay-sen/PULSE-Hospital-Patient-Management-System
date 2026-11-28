@@ -1,0 +1,18 @@
+{% if conflict %}
+<div class="panel" style="border-color:#f5c2bc">
+  <h2>That doctor is booked then. Free times on {{ conflict.date }}:</h2>
+  {% if conflict.free %}
+  <div class="slots">
+    {% for h in conflict.free %}
+    <form class="inline" method="post" action="{{ url_for('book_appointment') }}">
+      <input type="hidden" name="patient_id" value="{{ conflict.patient_id }}">
+      <input type="hidden" name="doctor_id" value="{{ conflict.doctor_id }}">
+      <input type="hidden" name="date" value="{{ conflict.date }}">
+      <input type="hidden" name="hour" value="{{ h }}">
+      <button class="ghost">Book {{ '%02d:00'|format(h) }}</button>
+    </form>
+    {% endfor %}
+  </div>
+  {% else %}<p class="empty">No free times left that day. Try another date.</p>{% endif %}
+</div>
+{% endif %}

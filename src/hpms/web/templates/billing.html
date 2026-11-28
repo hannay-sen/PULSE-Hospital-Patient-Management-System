@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Billing{% endblock %}
+{% block content %}
+<h1>Billing</h1>
+<p class="sub">Outpatient visits cost the consultation fee. Inpatient stays cost the daily room rate × days + treatment charges. Senior pricing gives 10% off for patients aged 65+.</p>
+<div class="grid two">
+  <div class="panel">
+    <h2>New outpatient bill</h2>
+    <form class="stack" method="post" action="{{ url_for('outpatient_bill') }}">
+      <label>Patient
+        <select name="patient_id" required>
+          {% for p in patients %}<option value="{{ p.id }}">{{ p.id }} · {{ p.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Appointment ID <span class="hint">(optional, e.g. A0001)</span><input name="appointment_id"></label>
+      <label>Pricing rule
+        <select name="pricing"><option value="standard">Standard</option><option value="senior">Senior discount (65+, 10% off)</option></select>
+      </label>
+      <button>Create bill</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Discharged stays waiting for a bill</h2>
+    <table>
+      <tr><th>Admission</th><th>Patient</th><th>Room</th><th>Discharged</th><th></th></tr>
+      {% for a in pending %}
+      <tr>
+        <td>{{ a.admission_id }}</td><td>{{ patient_name(a.patient_id) }}</td><td>{{ a.room_number }}</td>
+        <td>{{ when(a.discharged_at) }}</td>
+        <td><a class="btn small" href="{{ url_for('inpatient_bill', adm_id=a.admission_id) }}">Create bill</a></td>
+      </tr>
+      {% else %}<tr><td colspan="5" class="empty">Nothing waiting. A nurse must discharge the patient first.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+<div class="panel">
+  <h2>All bills</h2>
+  <table>
+    <tr><th>Bill</th><th>Patient</th><th>Type</th><th>Pricing</th><th class="num">Total</th><th class="num">Balance</th><th>Status</th></tr>
+    {% for b in bills|reverse %}
+    {% set bs = label(b.status) %}
+    <tr>
+      <td><a href="{{ url_for('bill_detail', bid=b.bill_id) }}">{{ b.bill_id }}</a></td>
+      <td>{{ patient_name(b.patient_id) }}</td>
+      <td>{{ 'Inpatient' if is_inpatient_bill(b) else 'Outpatient' }}</td>
+      <td>{{ b.pricing.label }}</td>
+      <td class="num">{{ money(b.final_amount) }}</td>
+      <td class="num">{{ money(b.get_balance()) }}</td>
+      <td><span class="badge {{ bs }}">{{ bs }}</span></td>
+    </tr>
+    {% else %}<tr><td colspan="7" class="empty">No bills yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PULSE{% endblock %} · PULSE</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="shell">
+  <nav class="side">
+    <div class="brand">PUL<span>SE</span></div>
+    <div class="who">
+      {{ ROLES[role][0] }}{% if staff %}<br>{{ staff.name }} ({{ staff.id }}){% endif %}
+    </div>
+    {% set ep = request.endpoint %}
+    {% if role == 'receptionist' %}
+      <a href="{{ url_for('reception_home') }}" class="{{ 'on' if ep in ('reception_home', 'patient_detail') }}">Patients</a>
+      <a href="{{ url_for('appointments_page') }}" class="{{ 'on' if ep == 'appointments_page' }}">Appointments</a>
+      <a href="{{ url_for('billing_page') }}" class="{{ 'on' if ep in ('billing_page', 'bill_detail', 'inpatient_bill') }}">Billing</a>
+    {% elif role == 'doctor' %}
+      <a href="{{ url_for('doctor_home') }}" class="{{ 'on' if ep == 'doctor_home' }}">My appointments</a>
+    {% elif role == 'nurse' %}
+      <a href="{{ url_for('nurse_home') }}" class="{{ 'on' if ep == 'nurse_home' }}">Rooms &amp; inpatients</a>
+    {% elif role == 'admin' %}
+      <a href="{{ url_for('admin_staff') }}" class="{{ 'on' if ep == 'admin_staff' }}">Staff</a>
+      <a href="{{ url_for('admin_departments') }}" class="{{ 'on' if ep == 'admin_departments' }}">Departments</a>
+      <a href="{{ url_for('admin_rooms') }}" class="{{ 'on' if ep == 'admin_rooms' }}">Rooms</a>
+      <a href="{{ url_for('admin_reports') }}" class="{{ 'on' if ep == 'admin_reports' }}">Reports</a>
+    {% endif %}
+    {% if role in ('doctor', 'nurse') %}
+      <form method="get" action="{{ url_for('open_record') }}" class="stack" style="margin-top:14px">
+        <label style="color:#9fb7bf">Open medical record
+          <input name="patient_id" placeholder="Patient ID, e.g. P001">
+        </label>
+      </form>
+    {% endif %}
+    <div class="grow"></div>
+    <a class="switch" href="{{ url_for('switch_role') }}">⇄ Switch role</a>
+  </nav>
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

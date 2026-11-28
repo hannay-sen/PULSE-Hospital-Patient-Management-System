@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Rooms & inpatients{% endblock %}
+{% block content %}
+<h1>Rooms &amp; inpatients</h1>
+<p class="sub">Admit to an Available room, discharge to free it. You can switch a free room between Available and Maintenance.</p>
+
+<div class="panel">
+  <h2>Admit a patient</h2>
+  {% if available and patients %}
+  <form class="row" method="post" action="{{ url_for('admit') }}">
+    <label>Patient
+      <select name="patient_id" required>
+        {% for p in patients %}<option value="{{ p.id }}">{{ p.id }} · {{ p.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Room
+      <select name="room_number" required>
+        {% for r in available %}<option value="{{ r.room_number }}">{{ r.room_number }} · {{ r.room_type }} · {{ money(r.daily_rate) }}/day</option>{% endfor %}
+      </select>
+    </label>
+    <button>Admit</button>
+  </form>
+  {% elif not available %}<p class="empty">No rooms are available right now.</p>
+  {% else %}<p class="empty">No outpatients to admit.</p>{% endif %}
+</div>
+
+<div class="rooms">
+  {% for row in occupancy %}
+  {% set r = row.room %}{% set rs = label(r.status) %}
+  <div class="room">
+    <div><span class="num">{{ r.room_number }}</span> <span class="badge {{ rs }}">{{ rs }}</span></div>
+    <div class="hint">{{ r.room_type }} · {{ money(r.daily_rate) }}/day</div>
+    {% if row.patient %}
+      <div><a href="{{ url_for('record', pid=row.patient.id) }}">{{ row.patient.name }}</a></div>
+      <div class="hint">since {{ when(row.admission.admitted_at) }}</div>
+      <form method="post" action="{{ url_for('discharge', pid=row.patient.id) }}"
+            onsubmit="return confirm('Discharge {{ row.patient.name }} from room {{ r.room_number }}?')">
+        <button class="small">Discharge</button>
+      </form>
+    {% else %}
+      <form method="post" action="{{ url_for('room_status', room=r.room_number) }}">
+        {% if r.status.value == 'MAINTENANCE' %}
+          <input type="hidden" name="status" value="available"><button class="small ghost">Clear maintenance</button>
+        {% else %}
+          <input type="hidden" name="status" value="maintenance"><button class="small ghost">Set maintenance</button>
+        {% endif %}
+      </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

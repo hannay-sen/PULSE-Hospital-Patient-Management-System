@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Bill {{ b.bill_id }}{% endblock %}
+{% block content %}
+{% set bs = label(b.status) %}
+<p class="hint"><a href="{{ url_for('billing_page') if role == 'receptionist' else url_for('admin_reports') }}">← Back</a></p>
+<h1>Bill {{ b.bill_id }} <span class="badge {{ bs }}">{{ bs }}</span></h1>
+<p class="sub">{{ 'Inpatient' if is_inpatient_bill(b) else 'Outpatient' }} · {{ patient_name(b.patient_id) }} ({{ b.patient_id }}) · issued {{ b.bill_date }}</p>
+<div class="grid two">
+  <div class="panel">
+    <h2>Charges</h2>
+    <table>
+      {% if is_inpatient_bill(b) %}
+        <tr><td>Room {{ b.admission.room_number }}: {{ money(b.daily_rate) }} × {{ b.admission.billable_days() }} day(s)</td><td class="num">{{ money(b.room_charge()) }}</td></tr>
+        {% for c in b.treatment_charges %}<tr><td>{{ c.description }}</td><td class="num">{{ money(c.amount) }}</td></tr>{% endfor %}
+      {% else %}
+        <tr><td>Consultation fee{% if b.appointment_id %} (appointment {{ b.appointment_id }}){% endif %}</td><td class="num">{{ money(b.consultation_fee) }}</td></tr>
+      {% endif %}
+      <tr><td><strong>Base charge</strong></td><td class="num"><strong>{{ money(b.base_amount) }}</strong></td></tr>
+      {% if b.discount_rate %}<tr><td>{{ b.pricing.label }} ({{ '%.0f'|format(b.discount_rate * 100) }}% off)</td><td class="num">−{{ money(b.base_amount - b.final_amount) }}</td></tr>{% endif %}
+      <tr><td><strong>Total</strong></td><td class="num"><strong>{{ money(b.final_amount) }}</strong></td></tr>
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Payments</h2>
+    <p><span class="stat">{{ money(b.get_balance()) }}</span><br><span class="hint">outstanding balance</span></p>
+    <table>
+      {% for pay in b.payments %}<tr><td>{{ pay.payment_id }}</td><td>{{ when(pay.paid_at) }}</td><td class="num">{{ money(pay.amount) }}</td></tr>
+      {% else %}<tr><td class="empty">No payments yet.</td></tr>{% endfor %}
+    </table>
+    {% if role == 'receptionist' and b.is_outstanding() %}
+    <form class="row" method="post" action="{{ url_for('pay_bill', bid=b.bill_id) }}" style="margin-top:14px">
+      <label>Amount ($)<input name="amount" type="number" step="0.01" min="0.01" max="{{ b.get_balance() }}" required></label>
+      <button>Record payment</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
