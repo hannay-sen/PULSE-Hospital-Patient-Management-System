@@ -106,6 +106,8 @@ pip install pytest
 python -m src.hpms.main
 ```
 
+On first run the app seeds fictional sample data (3 doctors, 2 nurses, 1 receptionist, 4 departments, 4 rooms, 3 patients) and saves everything to `data/hpms_data.json`. Set `HPMS_DATA=/path/to/file.json` to use a different file. Try Doctor ID `D001` or Nurse ID `N001`.
+
 ### Run tests
 ```bash
 pytest
