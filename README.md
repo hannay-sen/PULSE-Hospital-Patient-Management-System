@@ -49,6 +49,9 @@ All design documents live in [`/docs`](docs/):
 | SP3 | [User Stories](docs/sp3-user-stories/) — 28 stories with acceptance criteria |
 | SP4 | [System Design](docs/sp4-system-design/) |
 | SP5 | [UML Design](docs/sp5-uml-design/) — use-case, class, sequence, activity, state and package diagrams |
+| SP6 | [Database Design](docs/sp6-db-design/) — ER diagram: 11 entities with primary and foreign keys |
+| SP7 | [State Diagrams](docs/sp7-state-diagram/) — Patient, Room, Appointment, Admission and Bill lifecycles |
+| SP8 | [Sequence Diagram](docs/sp8-sequence-diagram/) — Book Appointment (UC2, FR-04, FR-05, BR-02) |
 | — | [Design decisions](docs/design-decisions.md) — how open questions from instructor feedback were resolved |
 
 ## Object-Oriented Design
