@@ -9,6 +9,7 @@
 | [sp5-uml-design](sp5-uml-design/) | Full UML model with diagram sources |
 | [sp6-db-diagram](sp5-db-diagram/) | Full DB model with diagram |
 | [sp7-state-diagram](state-diagram.jpg/) | Full clear state diagram |
+| [sp8-sequence-diagram](sequence-diagram.jpg/) | Full clear sequence diagram |
 | [design-decisions.md](design-decisions.md) | Decision log for questions raised in instructor feedback |
 
 **Traceability:** every requirement uses an ID (FR-xx, NFR-xx, BR-xx, UCx, US-xx-nn) so it can be traced from requirement → user story → diagram → class → test.
